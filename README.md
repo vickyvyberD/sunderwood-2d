@@ -47,6 +47,14 @@ Every episode has a 16:9 cut and a 9:16 Shorts cut. Switch with <kbd>V</kbd> or 
 - **Score.** Synthesised in code. Sound effects are CC0 (see [CREDITS.md](CREDITS.md)).
 - **Process.** Built in claude.ai with Claude as a collaborator: writing, art direction, code and review.
 
+## Who makes this
+
+<img src="docs/cameo/maker.gif" width="176" align="left" alt="Pixel-art self-portrait of the maker typing at a laptop">
+
+One person at a laptop, after hours, working with Claude. Every sprite, scene and line of code here comes from that desk, including this self-portrait, drawn to the same rules as the cast (42-pixel rig, three-step ramps, dark violet outlines).
+
+<br clear="left">
+
 ## Where it's going
 
 1. **Finish the season.** Episodes 5–7 are outlined in the season bible.
