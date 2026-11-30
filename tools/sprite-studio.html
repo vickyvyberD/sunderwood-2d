@@ -1,0 +1,1111 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sprite Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* Layout: settings rail left, live preview centre, source sheet right. Phones stack preview → sheet → settings. */
+:root {
+  --bg: #eceff3;
+  --panel: #ffffff;
+  --ink: #18202b;
+  --muted: #5a6677;
+  --line: #d3d9e1;
+  --accent: #d97a0f;
+  --accent-ink: #1c1206;
+  --accent-soft: rgba(217, 122, 15, 0.16);
+  --frame-line: rgba(24, 32, 43, 0.38);
+  --guide: rgba(24, 32, 43, 0.28);
+  --chk-a: #f6f7f9;
+  --chk-b: #e1e5eb;
+  --stage-dark: #1b2028;
+  --stage-light: #fbfbfc;
+  --danger: #b4322b;
+  --f-display: 'Silkscreen', ui-monospace, 'Courier New', monospace;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141a; --panel: #181e26; --ink: #e5eaf0; --muted: #929fb0; --line: #2a333f;
+    --accent: #f0a23c; --accent-ink: #1c1206; --accent-soft: rgba(240, 162, 60, 0.2);
+    --frame-line: rgba(229, 234, 240, 0.4); --guide: rgba(229, 234, 240, 0.28);
+    --chk-a: #222933; --chk-b: #1a2028; --stage-dark: #0b0e12; --stage-light: #e9ecf0;
+    --danger: #ff7a6e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141a; --panel: #181e26; --ink: #e5eaf0; --muted: #929fb0; --line: #2a333f;
+  --accent: #f0a23c; --accent-ink: #1c1206; --accent-soft: rgba(240, 162, 60, 0.2);
+  --frame-line: rgba(229, 234, 240, 0.4); --guide: rgba(229, 234, 240, 0.28);
+  --chk-a: #222933; --chk-b: #1a2028; --stage-dark: #0b0e12; --stage-light: #e9ecf0;
+  --danger: #ff7a6e; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { min-height: 100%; display: flex; flex-direction: column; }
+
+/* Header */
+.top {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo {
+  width: 18px; height: 18px; flex: none;
+  background:
+    linear-gradient(var(--accent) 0 0) 0 0 / 6px 6px no-repeat,
+    linear-gradient(var(--accent) 0 0) 12px 6px / 6px 6px no-repeat,
+    linear-gradient(var(--ink) 0 0) 6px 12px / 6px 6px no-repeat;
+}
+h1 { font-family: var(--f-display); font-weight: 400; font-size: 17px; margin: 0; letter-spacing: 0.02em; }
+.file { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; overflow: hidden; }
+#fileName { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 500;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn svg { width: 16px; height: 16px; }
+.btn.small { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.btn.wide { width: 100%; }
+.btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Main grid */
+.grid {
+  flex: 1; min-height: 0; display: grid; gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "preview" "sheet" "controls";
+  padding-block: 16px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.preview { grid-area: preview; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sheet { grid-area: sheet; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.controls { grid-area: controls; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+@media (min-width: 1000px) {
+  .app { height: 100%; }
+  .grid {
+    grid-template-columns: 280px minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: "controls preview sheet";
+    overflow: hidden;
+  }
+  .controls, .sheet { overflow: auto; }
+  .preview { min-height: 0; }
+  .stage { flex: 1; min-height: 260px; }
+  .sheet-wrap { flex: 1; }
+}
+
+/* Stage */
+.stage {
+  position: relative; height: min(72vw, 380px); border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--line);
+}
+.stage.checker {
+  background-color: var(--chk-a);
+  background-image:
+    linear-gradient(45deg, var(--chk-b) 25%, transparent 25%, transparent 75%, var(--chk-b) 75%),
+    linear-gradient(45deg, var(--chk-b) 25%, transparent 25%, transparent 75%, var(--chk-b) 75%);
+  background-size: 16px 16px; background-position: 0 0, 8px 8px;
+}
+.stage.dark { background: var(--stage-dark); }
+.stage.light { background: var(--stage-light); }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.readout {
+  position: absolute; left: 12px; top: 10px; font-family: var(--f-display); font-size: 22px; line-height: 1;
+  background: var(--panel); color: var(--ink); padding: 6px 8px 5px; border-radius: 4px; border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.readout .sep { color: var(--muted); margin: 0 3px; }
+.readout #frameTotal { color: var(--muted); }
+.dims {
+  position: absolute; right: 12px; top: 12px; font-family: var(--f-mono); font-size: 12px; color: var(--muted);
+  background: var(--panel); padding: 3px 7px; border-radius: 4px; border: 1px solid var(--line);
+}
+.empty-note {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted);
+}
+
+/* Transport */
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tbtns { display: flex; gap: 6px; }
+.icon-btn {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--muted); }
+.icon-btn svg { width: 18px; height: 18px; }
+.play { width: 56px; height: 44px; padding: 0; }
+.play svg { width: 20px; height: 20px; }
+.fps { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; }
+.fps span { font-family: var(--f-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+.fps input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.fps output { font-family: var(--f-mono); font-variant-numeric: tabular-nums; width: 2.5ch; text-align: right; }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 8px 11px; font-size: 13px; white-space: nowrap; border-left: 1px solid var(--line); }
+.seg label:first-child span { border-left: 0; }
+.seg input:checked + span { background: var(--accent-soft); color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg.full { display: flex; }
+.seg.full label { flex: 1; text-align: center; }
+
+/* Animation chips */
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+.anims { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.chip {
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); cursor: pointer; text-align: left;
+}
+.chip:hover { border-color: var(--muted); }
+.chip[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.chip canvas { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 3px; background: var(--chk-a); }
+.chip b { display: block; font-size: 13px; font-weight: 600; line-height: 1.1; }
+.chip small { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.chip.other b { font-style: italic; }
+
+/* Sheet */
+.sheet-wrap {
+  position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: auto; background: var(--chk-a);
+  max-height: 70vh; min-height: 120px;
+}
+#sheetCv { display: block; width: 100%; height: auto; image-rendering: pixelated; cursor: pointer; }
+.sheet-wrap.picking #sheetCv { cursor: crosshair; }
+.sheet-wrap.picking { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Controls */
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+summary {
+  list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--f-mono); font-size: 16px; }
+details[open] summary::after { content: "–"; }
+.body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field > label, .lbl { font-size: 13px; font-weight: 500; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.num { display: flex; flex-direction: column; gap: 3px; }
+.num span { font-size: 11px; color: var(--muted); font-family: var(--f-mono); letter-spacing: 0.04em; }
+input[type="number"], input[type="text"], select {
+  width: 100%; min-height: 38px; padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--bg); font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.range { display: flex; align-items: center; gap: 8px; }
+.range input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.range output { font-family: var(--f-mono); font-size: 12px; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; min-height: 32px; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.keyrow { display: flex; gap: 8px; align-items: center; }
+.swatch { width: 38px; height: 38px; flex: none; border-radius: var(--r); border: 1px solid var(--line); }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+.note.warn { color: var(--danger); }
+.out { display: flex; flex-direction: column; gap: 8px; }
+.out textarea {
+  width: 100%; height: 120px; font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line);
+  border-radius: var(--r); background: var(--bg); color: var(--ink); padding: 8px; resize: vertical;
+}
+.strip-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--chk-a); }
+.strip-wrap img { display: block; max-width: none; image-rendering: pixelated; }
+
+.drop {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: var(--accent-soft); border: 3px dashed var(--accent); font-family: var(--f-display); font-size: 24px;
+  backdrop-filter: blur(2px);
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: var(--r); font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 30; max-width: calc(100% - 32px);
+}
+.toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+@media (max-width: 560px) { .file { order: 3; flex-basis: 100%; } }
+@media (hover: none) { .keys { display: none; } }
+.kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><h1>Sprite Studio</h1></div>
+    <div class="file"><span id="fileName">sample-slime.png</span><span id="fileMeta" class="meta"></span></div>
+    <button class="btn primary" id="openBtn" type="button">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2.5 10v3.5h11V10"/></svg>
+      Open sheet
+    </button>
+    <input type="file" id="fileInput" accept="image/png,image/gif,image/webp,image/jpeg" hidden>
+  </header>
+
+  <main class="grid">
+    <section class="preview" aria-label="Animation preview">
+      <div class="stage checker" id="stage">
+        <canvas id="view" aria-label="Current animation frame"></canvas>
+        <div class="readout" aria-live="off"><span id="frameNo">--</span><span class="sep">/</span><span id="frameTotal">--</span></div>
+        <div class="dims" id="dims"></div>
+        <div class="empty-note" id="emptyNote" hidden>No sprites found. Check the background colour or switch to Grid slicing.</div>
+      </div>
+
+      <div class="transport">
+        <div class="tbtns">
+          <button class="icon-btn" id="prevBtn" type="button" aria-label="Previous frame" title="Previous frame (←)">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg>
+          </button>
+          <button class="btn primary play" id="playBtn" type="button" aria-label="Pause" title="Play / pause (Space)"></button>
+          <button class="icon-btn" id="nextBtn" type="button" aria-label="Next frame" title="Next frame (→)">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg>
+          </button>
+        </div>
+        <label class="fps"><span>FPS</span><input type="range" id="fps" min="1" max="30" value="10"><output id="fpsOut">10</output></label>
+        <div class="seg" role="radiogroup" aria-label="Loop mode">
+          <label><input type="radio" name="loop" value="loop" checked><span>Loop</span></label>
+          <label><input type="radio" name="loop" value="pingpong"><span>Ping-pong</span></label>
+          <label><input type="radio" name="loop" value="once"><span>Once</span></label>
+        </div>
+      </div>
+
+      <div class="sec-head"><h2>Animations</h2><p class="hint keys"><span class="kbd">↑</span> <span class="kbd">↓</span> switch · <span class="kbd">Space</span> play</p></div>
+      <div class="anims" id="anims" role="listbox" aria-label="Animations"></div>
+    </section>
+
+    <section class="sheet" aria-label="Sprite sheet">
+      <div class="sec-head"><h2>Sheet</h2><span id="sheetStats" class="meta"></span></div>
+      <div class="sheet-wrap" id="sheetWrap"><canvas id="sheetCv"></canvas></div>
+      <p class="hint" id="sheetHint">Tap any sprite to play its row from that frame.</p>
+    </section>
+
+    <aside class="controls" aria-label="Settings">
+      <details open id="dSlice">
+        <summary>Slicing</summary>
+        <div class="body">
+          <div class="seg full" role="radiogroup" aria-label="Slicing mode">
+            <label><input type="radio" name="mode" value="auto" checked><span>Auto-detect</span></label>
+            <label><input type="radio" name="mode" value="grid"><span>Grid</span></label>
+          </div>
+          <div id="autoOpts" class="body" style="padding:0">
+            <p class="note">Finds each sprite by its outline, so rows can have different frame counts and sizes.</p>
+            <div class="field"><label for="merge">Join parts within</label>
+              <div class="range"><input type="range" id="merge" min="0" max="16" value="0"><output id="mergeOut">touching</output></div>
+            </div>
+            <div class="field"><label for="speck">Treat as specks under</label>
+              <div class="range"><input type="range" id="speck" min="0" max="200" step="2" value="30"><output id="speckOut">30px</output></div>
+              <p class="note">Specks join the nearest sprite, like sparks next to a hand. Raise the join distance only if one sprite splits into pieces.</p>
+            </div>
+          </div>
+          <div id="gridOpts" class="body" style="padding:0" hidden>
+            <div class="seg full" role="radiogroup" aria-label="Grid defined by">
+              <label><input type="radio" name="gby" value="count" checked><span>Cell count</span></label>
+              <label><input type="radio" name="gby" value="size"><span>Frame size</span></label>
+            </div>
+            <div class="row2" id="gCount">
+              <label class="num"><span>COLUMNS</span><input type="number" id="gCols" min="1" max="256" value="8"></label>
+              <label class="num"><span>ROWS</span><input type="number" id="gRows" min="1" max="256" value="4"></label>
+            </div>
+            <div class="row2" id="gSize" hidden>
+              <label class="num"><span>FRAME W</span><input type="number" id="gFw" min="1" value="32"></label>
+              <label class="num"><span>FRAME H</span><input type="number" id="gFh" min="1" value="32"></label>
+            </div>
+            <div class="row2">
+              <label class="num"><span>MARGIN X</span><input type="number" id="gMx" min="0" value="0"></label>
+              <label class="num"><span>MARGIN Y</span><input type="number" id="gMy" min="0" value="0"></label>
+              <label class="num"><span>GAP X</span><input type="number" id="gSx" min="0" value="0"></label>
+              <label class="num"><span>GAP Y</span><input type="number" id="gSy" min="0" value="0"></label>
+            </div>
+            <p class="note" id="gridInfo"></p>
+          </div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Background</summary>
+        <div class="body">
+          <label class="check"><input type="checkbox" id="keyOn" checked> Remove background colour</label>
+          <div class="keyrow">
+            <span class="swatch" id="swatch"></span>
+            <input type="text" id="keyHex" value="#000000" aria-label="Background colour (hex)" spellcheck="false" maxlength="7">
+            <button class="btn small" id="pickBtn" type="button" aria-pressed="false">Pick</button>
+          </div>
+          <div class="field"><label for="tol">Tolerance</label>
+            <div class="range"><input type="range" id="tol" min="0" max="80" value="24"><output id="tolOut">24</output></div>
+          </div>
+          <p class="note" id="keyNote"></p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Frames</summary>
+        <div class="body">
+          <div class="row2">
+            <label class="num"><span>FIRST</span><input type="number" id="fStart" min="1" value="1"></label>
+            <label class="num"><span>LAST</span><input type="number" id="fEnd" min="1" value="1"></label>
+          </div>
+          <button class="btn small" id="fReset" type="button">Use all frames</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>View</summary>
+        <div class="body">
+          <div class="field"><span class="lbl">Align frames by</span>
+            <div class="seg full" role="radiogroup" aria-label="Align frames by">
+              <label><input type="radio" name="anchor" value="bottom" checked><span>Feet</span></label>
+              <label><input type="radio" name="anchor" value="bottomleft"><span>Feet, left</span></label>
+              <label><input type="radio" name="anchor" value="center"><span>Centre</span></label>
+            </div>
+            <p class="note">Auto-detected frames differ in size. Feet keeps the character planted.</p>
+          </div>
+          <div class="field"><span class="lbl">Backdrop</span>
+            <div class="seg full" role="radiogroup" aria-label="Backdrop">
+              <label><input type="radio" name="bd" value="checker" checked><span>Checker</span></label>
+              <label><input type="radio" name="bd" value="dark"><span>Dark</span></label>
+              <label><input type="radio" name="bd" value="light"><span>Light</span></label>
+            </div>
+          </div>
+          <div class="field"><label for="zoom">Zoom</label>
+            <select id="zoom">
+              <option value="fit" selected>Fit to stage</option>
+              <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option>
+              <option value="4">4×</option><option value="6">6×</option><option value="8">8×</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="onion"> Onion skin (show previous frame)</label>
+          <label class="check"><input type="checkbox" id="guides" checked> Frame box and baseline</label>
+        </div>
+      </details>
+
+      <details>
+        <summary>Export</summary>
+        <div class="body">
+          <button class="btn small wide" id="copyJson" type="button">Copy frame data (JSON)</button>
+          <button class="btn small wide" id="makeStrip" type="button">Build strip of this animation</button>
+          <div class="out" id="exportOut"></div>
+        </div>
+      </details>
+    </aside>
+  </main>
+  <div class="drop" id="drop" hidden>Drop to open</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const ICON_PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>';
+
+  const S = {
+    name: 'sample-slime.png', W: 0, H: 0, src: null, srcCv: null,
+    keyCv: document.createElement('canvas'), mask: null,
+    key: { on: true, r: 0, g: 0, b: 0, tol: 24 },
+    mode: 'auto', merge: 0, speck: 30,
+    grid: { by: 'count', cols: 8, rows: 4, fw: 32, fh: 32, mx: 0, my: 0, sx: 0, sy: 0 },
+    frames: [], anims: [], cur: 0, start: 0, end: 0,
+    fps: 10, loop: 'loop', playing: true, elapsed: 0, pos: 0,
+    zoom: 'fit', backdrop: 'checker', anchor: 'bottom', onion: false, guides: true,
+    picking: false, dirty: true, lastPos: -1, sheetDirty: true,
+  };
+  window.__sprite = S; // read-only hook for debugging in the console
+
+  const toast = (msg) => {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const clampInt = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
+  const median = (arr) => { if (!arr.length) return 1; const s = [...arr].sort((a, b) => a - b); return s[s.length >> 1] || 1; };
+  const hex2 = (n) => n.toString(16).padStart(2, '0');
+  const toHex = (k) => '#' + hex2(k.r) + hex2(k.g) + hex2(k.b);
+
+  /* ---------- Loading ---------- */
+  function loadImageEl(img, name) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    if (!W || !H) { toast("That image is empty."); return; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0);
+    S.srcCv = c; S.W = W; S.H = H; S.name = name;
+    S.src = x.getImageData(0, 0, W, H).data;
+    detectKey();
+    S.cur = 0; S.pos = 0; S.elapsed = 0;
+    process(true);
+    $('fileName').textContent = name;
+    $('fileMeta').textContent = `${W}×${H}`;
+    if (S.W * S.H > 4096 * 4096) toast('Large sheet. Detection may take a moment.');
+  }
+
+  function openFile(file) {
+    if (!file || !file.type.startsWith('image/')) { toast('Open a PNG, GIF, WebP or JPEG image.'); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { loadImageEl(img, file.name || 'pasted image'); URL.revokeObjectURL(url); };
+    img.onerror = () => { toast("Couldn't read that file. Try a PNG export."); URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  // Pick the background colour from the sheet's border. Skip keying if the border is already transparent.
+  function detectKey() {
+    const d = S.src, W = S.W, H = S.H;
+    const counts = new Map(); let transparent = 0, total = 0;
+    const sample = (x, y) => {
+      const i = (y * W + x) * 4; total++;
+      if (d[i + 3] < 250) { transparent++; return; }
+      const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+      const e = counts.get(k);
+      if (e) e.n++; else counts.set(k, { n: 1, r: d[i], g: d[i + 1], b: d[i + 2] });
+    };
+    for (let x = 0; x < W; x++) { sample(x, 0); sample(x, H - 1); }
+    for (let y = 0; y < H; y++) { sample(0, y); sample(W - 1, y); }
+    if (transparent / total > 0.5) {
+      S.key.on = false;
+      $('keyNote').textContent = 'Sheet already has transparency, so no colour is removed.';
+    } else {
+      let best = null; for (const e of counts.values()) if (!best || e.n > best.n) best = e;
+      Object.assign(S.key, { on: true, r: best.r, g: best.g, b: best.b });
+      $('keyNote').textContent = 'Detected from the sheet border. Use Pick if it looks wrong.';
+    }
+    syncKeyUI();
+  }
+
+  function syncKeyUI() {
+    $('keyOn').checked = S.key.on;
+    $('keyHex').value = toHex(S.key);
+    $('swatch').style.background = toHex(S.key);
+    $('tol').value = S.key.tol; $('tolOut').value = S.key.tol;
+  }
+
+  /* ---------- Processing ---------- */
+  function applyKey() {
+    const { W, H } = S, k = S.key;
+    const out = new ImageData(new Uint8ClampedArray(S.src), W, H);
+    const d = out.data, m = new Uint8Array(W * H);
+    for (let p = 0, i = 0; p < W * H; p++, i += 4) {
+      let a = d[i + 3];
+      if (a && k.on && Math.abs(d[i] - k.r) <= k.tol && Math.abs(d[i + 1] - k.g) <= k.tol && Math.abs(d[i + 2] - k.b) <= k.tol) {
+        d[i + 3] = 0; a = 0;
+      }
+      m[p] = a > 8 ? 1 : 0;
+    }
+    S.keyCv.width = W; S.keyCv.height = H;
+    S.keyCv.getContext('2d').putImageData(out, 0, 0);
+    S.mask = m;
+  }
+
+  // Grow the mask by d pixels so parts within d px of each other join (pixel distance, not bounding boxes).
+  function dilate(src, W, H, d) {
+    if (d <= 0) return src;
+    const tmp = new Uint8Array(W * H), out = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const b = y * W; let run = 0;
+      for (let x = 0; x < Math.min(W, d); x++) run += src[b + x];
+      for (let x = 0; x < W; x++) {
+        if (x + d < W) run += src[b + x + d];
+        if (x - d - 1 >= 0) run -= src[b + x - d - 1];
+        tmp[b + x] = run > 0 ? 1 : 0;
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let run = 0;
+      for (let y = 0; y < Math.min(H, d); y++) run += tmp[y * W + x];
+      for (let y = 0; y < H; y++) {
+        if (y + d < H) run += tmp[(y + d) * W + x];
+        if (y - d - 1 >= 0) run -= tmp[(y - d - 1) * W + x];
+        out[y * W + x] = run > 0 ? 1 : 0;
+      }
+    }
+    return out;
+  }
+
+  // 8-connected component labelling. Connectivity comes from the grown mask; boxes and counts use real pixels only.
+  function components(d) {
+    const { W, H, mask } = S;
+    const grown = dilate(mask, W, H, d);
+    const lab = new Int32Array(W * H), stack = new Int32Array(W * H);
+    const boxes = []; let n = 0;
+    for (let p = 0; p < W * H; p++) {
+      if (!mask[p] || lab[p]) continue;
+      n++; let sp = 0; stack[sp++] = p; lab[p] = n;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1, cnt = 0;
+      while (sp) {
+        const q = stack[--sp]; const x = q % W, y = (q - x) / W;
+        if (mask[q]) { cnt++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy; if (yy < 0 || yy >= H) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx; if (xx < 0 || xx >= W) continue;
+            const r = yy * W + xx;
+            if (grown[r] && !lab[r]) { lab[r] = n; stack[sp++] = r; }
+          }
+        }
+      }
+      boxes.push({ x0, y0, x1, y1, cnt });
+    }
+    return boxes;
+  }
+
+  const gap = (a, b) => Math.max(
+    Math.max(0, b.x0 - a.x1 - 1, a.x0 - b.x1 - 1),
+    Math.max(0, b.y0 - a.y1 - 1, a.y0 - b.y1 - 1));
+  const unite = (a, b) => ({
+    x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0),
+    x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1), cnt: a.cnt + b.cnt,
+  });
+
+  const sizeOf = (b) => { b.w = b.x1 - b.x0 + 1; b.h = b.y1 - b.y0 + 1; return b; };
+
+  function sliceAuto() {
+    // Two parts each grown by r touch when they are about 2r apart, so halve the setting.
+    let bx = components(Math.ceil(S.merge / 2));
+    if (!bx.length) return { frames: [], anims: [], info: '' };
+    bx = bx.map(sizeOf);
+
+    let norm = bx.filter((b) => b.cnt >= S.speck), tiny = bx.filter((b) => b.cnt < S.speck);
+    if (!norm.length) { norm = bx; tiny = []; }
+    let mW = median(norm.map((b) => b.w)), mH = median(norm.map((b) => b.h));
+
+    // Specks attach to the nearest sprite if close enough, otherwise they are dropped.
+    let dropped = 0;
+    for (const t of tiny) {
+      let best = null, bd = Infinity;
+      for (const b of norm) { const g = gap(t, b); if (g < bd) { bd = g; best = b; } }
+      if (best && bd <= Math.max(6, mW * 0.5)) Object.assign(best, unite(best, t));
+      else dropped++;
+    }
+    norm.forEach(sizeOf);
+    mW = median(norm.map((b) => b.w)); mH = median(norm.map((b) => b.h));
+
+    const oversized = (b) => b.w > mW * 3 || b.h > mH * 2.6;
+    const other = norm.filter(oversized);
+    const cand = norm.filter((b) => !oversized(b));
+
+    // Rows are horizontal bands: sprites whose vertical spans overlap chain into one band.
+    // Jump frames still overlap their row, so they stay in it.
+    cand.sort((a, b) => a.y0 - b.y0);
+    const rows = [];
+    for (const b of cand) {
+      const r = rows[rows.length - 1];
+      if (r && b.y0 <= r.y1 - 2) { r.items.push(b); r.y1 = Math.max(r.y1, b.y1); }
+      else rows.push({ items: [b], y0: b.y0, y1: b.y1 });
+    }
+    // Small strays that sit high in a band (an icon or label above a row) are not frames of that row.
+    for (const r of rows) {
+      const bot = median(r.items.map((i) => i.y1)), mh = median(r.items.map((i) => i.h));
+      r.bot = bot;
+      const keep = [];
+      for (const i of r.items) {
+        if (r.items.length > 2 && i.h < mh * 0.55 && bot - i.y1 > mh * 0.45) other.push(i); else keep.push(i);
+      }
+      r.items = keep;
+    }
+
+    let good = rows.filter((r) => r.items.length > 1);
+    if (good.length < 2) good = rows;
+    for (const r of rows) if (!good.includes(r)) other.push(...r.items);
+    good.sort((a, b) => a.bot - b.bot);
+
+    const frames = [], anims = [];
+    good.forEach((r, i) => {
+      r.items.sort((a, b) => a.x0 - b.x0);
+      const ids = r.items.map((b) => frames.push({ x: b.x0, y: b.y0, w: b.w, h: b.h, anim: i }) - 1);
+      anims.push({ name: `Row ${i + 1}`, frames: ids });
+    });
+    if (other.length) {
+      other.sort((a, b) => (a.y0 - b.y0) || (a.x0 - b.x0));
+      const ai = anims.length;
+      const ids = other.map((b) => frames.push({ x: b.x0, y: b.y0, w: b.w, h: b.h, anim: ai, other: true }) - 1);
+      anims.push({ name: 'Unsorted', frames: ids, other: true });
+    }
+    return { frames, anims, dropped };
+  }
+
+  function sliceGrid() {
+    const g = S.grid, { W, H, mask } = S;
+    let fw, fh, cols, rows, warn = '';
+    const mx = clampInt(g.mx, 0, W), my = clampInt(g.my, 0, H), sx = clampInt(g.sx, 0, W), sy = clampInt(g.sy, 0, H);
+    if (g.by === 'count') {
+      cols = clampInt(g.cols, 1, 512); rows = clampInt(g.rows, 1, 512);
+      const uw = W - 2 * mx - (cols - 1) * sx, uh = H - 2 * my - (rows - 1) * sy;
+      fw = Math.floor(uw / cols); fh = Math.floor(uh / rows);
+      const lx = uw - fw * cols, ly = uh - fh * rows;
+      if (lx || ly) warn = `Sheet doesn't divide evenly: ${lx}px across, ${ly}px down left over. Frames may drift. Check margin and gap, or use Frame size.`;
+    } else {
+      fw = clampInt(g.fw, 1, W); fh = clampInt(g.fh, 1, H);
+      cols = Math.max(1, Math.floor((W - 2 * mx + sx) / (fw + sx)));
+      rows = Math.max(1, Math.floor((H - 2 * my + sy) / (fh + sy)));
+    }
+    if (fw < 1 || fh < 1) return { frames: [], anims: [], info: 'Frames would be smaller than 1px. Lower the cell count.', warn: true };
+    const frames = [], anims = []; let empty = 0;
+    for (let r = 0; r < rows; r++) {
+      const ids = [];
+      for (let c = 0; c < cols; c++) {
+        const x = mx + c * (fw + sx), y = my + r * (fh + sy);
+        if (x + fw > W || y + fh > H) continue;
+        let filled = false;
+        for (let yy = y; yy < y + fh && !filled; yy++) {
+          const base = yy * W;
+          for (let xx = x; xx < x + fw; xx++) if (mask[base + xx]) { filled = true; break; }
+        }
+        if (filled) ids.push(frames.push({ x, y, w: fw, h: fh, anim: anims.length }) - 1); else empty++;
+      }
+      if (ids.length) anims.push({ name: `Row ${r + 1}`, frames: ids });
+    }
+    const info = warn || `${cols}×${rows} cells of ${fw}×${fh}px. ${empty} empty cell${empty === 1 ? '' : 's'} skipped.`;
+    return { frames, anims, info, warn: !!warn };
+  }
+
+  function process(reslice) {
+    if (!S.src) return;
+    applyKey();
+    if (reslice !== false) {
+      const res = S.mode === 'auto' ? sliceAuto() : sliceGrid();
+      S.frames = res.frames; S.anims = res.anims;
+      const gi = $('gridInfo'); gi.textContent = res.info || ''; gi.classList.toggle('warn', !!res.warn);
+      if (S.cur >= S.anims.length) S.cur = 0;
+      selectAnim(S.cur, true);
+      renderChips();
+      const rows = S.anims.filter((a) => !a.other).length;
+      const unsorted = S.anims.find((a) => a.other);
+      $('sheetStats').textContent = `${S.frames.length} frames · ${rows} rows` + (unsorted ? ` · ${unsorted.frames.length} unsorted` : '');
+      $('emptyNote').hidden = S.frames.length > 0;
+    }
+    S.sheetDirty = true; S.dirty = true;
+  }
+
+  let processTimer = 0;
+  const processSoon = () => { clearTimeout(processTimer); processTimer = setTimeout(() => process(true), 90); };
+
+  /* ---------- Selection ---------- */
+  function selectAnim(i, keepPos) {
+    const a = S.anims[i]; if (!a) { S.start = S.end = 0; return; }
+    S.cur = i; S.start = 0; S.end = a.frames.length - 1;
+    if (!keepPos || S.pos > S.end) S.pos = 0;
+    S.elapsed = S.pos * 1000 / S.fps;
+    syncRange(); markChips(); S.sheetDirty = true; S.dirty = true;
+  }
+
+  function syncRange() {
+    const a = S.anims[S.cur]; const n = a ? a.frames.length : 1;
+    for (const id of ['fStart', 'fEnd']) $(id).max = n;
+    $('fStart').value = S.start + 1; $('fEnd').value = S.end + 1;
+  }
+
+  const visibleCount = () => Math.max(0, S.end - S.start + 1);
+
+  function setPlaying(on) {
+    S.playing = on;
+    if (on) {
+      if (S.loop === 'once' && S.pos >= visibleCount() - 1) S.pos = 0;
+      S.elapsed = S.pos * 1000 / S.fps + 1;
+    }
+    const b = $('playBtn');
+    b.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+    b.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+
+  function step(d) {
+    const n = visibleCount(); if (!n) return;
+    setPlaying(false);
+    S.pos = (S.pos + d + n) % n; S.dirty = true;
+  }
+
+  /* ---------- Chips ---------- */
+  function renderChips() {
+    const box = $('anims'); box.textContent = '';
+    S.anims.forEach((a, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip' + (a.other ? ' other' : '');
+      b.setAttribute('role', 'option'); b.dataset.i = i;
+      const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+      const f = S.frames[a.frames[Math.min(a.frames.length - 1, Math.floor(a.frames.length / 3))]];
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      const z = Math.min(32 / f.w, 32 / f.h);
+      x.drawImage(S.keyCv, f.x, f.y, f.w, f.h, Math.round((32 - f.w * z) / 2), Math.round(32 - f.h * z), f.w * z, f.h * z);
+      const t = document.createElement('span');
+      t.innerHTML = `<b></b><small>${a.frames.length} frame${a.frames.length === 1 ? '' : 's'}</small>`;
+      t.querySelector('b').textContent = a.name;
+      b.append(c, t);
+      b.addEventListener('click', () => { selectAnim(i); scrollSheetTo(i); });
+      box.append(b);
+    });
+    markChips();
+  }
+
+  function markChips() {
+    for (const el of $('anims').children) {
+      const on = Number(el.dataset.i) === S.cur;
+      el.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  function scrollSheetTo(i) {
+    const a = S.anims[i], wrap = $('sheetWrap'), cv = $('sheetCv');
+    if (!a || cv.clientHeight <= wrap.clientHeight) return;
+    const f = S.frames[a.frames[0]];
+    wrap.scrollTop = Math.max(0, f.y * cv.clientHeight / S.H - 24);
+  }
+
+  /* ---------- Drawing ---------- */
+  function frameList() {
+    const a = S.anims[S.cur]; if (!a) return [];
+    return a.frames.slice(S.start, S.end + 1).map((i) => S.frames[i]);
+  }
+
+  function drawPreview() {
+    const st = $('stage'), cv = $('view');
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.round(st.clientWidth * dpr), H = Math.round(st.clientHeight * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    const fr = frameList();
+    if (!fr.length) { $('frameNo').textContent = '--'; $('frameTotal').textContent = '--'; $('dims').textContent = ''; return; }
+    if (S.pos >= fr.length) S.pos = 0;
+
+    const cellW = Math.max(...fr.map((f) => f.w)), cellH = Math.max(...fr.map((f) => f.h));
+    const availW = W - 32 * dpr, availH = H - 96 * dpr;
+    let z;
+    if (S.zoom === 'fit') { const f = Math.min(availW / cellW, availH / cellH); z = f >= 1 ? Math.floor(f) : f; }
+    else z = Number(S.zoom) * dpr;
+    const ox = Math.round((W - cellW * z) / 2), oy = Math.round((H - cellH * z) / 2 + 22 * dpr);
+    ctx.imageSmoothingEnabled = false;
+
+    if (S.guides) {
+      ctx.lineWidth = dpr; ctx.strokeStyle = css('--guide');
+      ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.strokeRect(ox - 0.5 * dpr, oy - 0.5 * dpr, cellW * z + dpr, cellH * z + dpr);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = css('--accent');
+      ctx.beginPath();
+      if (S.anchor === 'center') {
+        const cx = ox + cellW * z / 2, cy = oy + cellH * z / 2;
+        ctx.moveTo(cx - 8 * dpr, cy); ctx.lineTo(cx + 8 * dpr, cy); ctx.moveTo(cx, cy - 8 * dpr); ctx.lineTo(cx, cy + 8 * dpr);
+      } else {
+        ctx.moveTo(16 * dpr, oy + cellH * z + 0.5 * dpr); ctx.lineTo(W - 16 * dpr, oy + cellH * z + 0.5 * dpr);
+      }
+      ctx.stroke();
+    }
+
+    const place = (f) => {
+      let dx = 0, dy = 0;
+      if (S.anchor === 'bottom') { dx = Math.floor((cellW - f.w) / 2); dy = cellH - f.h; }
+      else if (S.anchor === 'bottomleft') { dx = 0; dy = cellH - f.h; }
+      else { dx = Math.floor((cellW - f.w) / 2); dy = Math.floor((cellH - f.h) / 2); }
+      return [Math.round(ox + dx * z), Math.round(oy + dy * z)];
+    };
+    const draw = (f) => { const [x, y] = place(f); ctx.drawImage(S.keyCv, f.x, f.y, f.w, f.h, x, y, Math.round(f.w * z), Math.round(f.h * z)); };
+
+    if (S.onion && fr.length > 1) { ctx.globalAlpha = 0.28; draw(fr[(S.pos - 1 + fr.length) % fr.length]); ctx.globalAlpha = 1; }
+    draw(fr[S.pos]);
+
+    const pad = String(fr.length).length < 2 ? 2 : String(fr.length).length;
+    $('frameNo').textContent = String(S.pos + 1).padStart(pad, '0');
+    $('frameTotal').textContent = String(fr.length).padStart(pad, '0');
+    const f = fr[S.pos];
+    const zs = Math.round((z / dpr) * 10) / 10;
+    $('dims').textContent = `${f.w}×${f.h}px · ${zs}×`;
+  }
+
+  const sheetBase = document.createElement('canvas');
+  let sheetScale = 1;
+
+  function drawSheetBase() {
+    const wrap = $('sheetWrap'), dpr = window.devicePixelRatio || 1;
+    sheetScale = Math.max(1, Math.min(4, Math.round((wrap.clientWidth * dpr) / S.W)));
+    const r = sheetScale;
+    sheetBase.width = S.W * r; sheetBase.height = S.H * r;
+    const x = sheetBase.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    x.drawImage(S.srcCv, 0, 0, S.W * r, S.H * r);
+    x.lineWidth = Math.max(1, r);
+    x.strokeStyle = 'rgba(255,255,255,0.55)';
+    for (const f of S.frames) {
+      x.setLineDash(f.other ? [3 * r, 3 * r] : []);
+      x.strokeRect(f.x * r + 0.5, f.y * r + 0.5, f.w * r - 1, f.h * r - 1);
+    }
+    x.setLineDash([]);
+    const cv = $('sheetCv'); cv.width = sheetBase.width; cv.height = sheetBase.height;
+    S.sheetDirty = false;
+  }
+
+  function drawSheet() {
+    if (!S.src) return;
+    if (S.sheetDirty) drawSheetBase();
+    const cv = $('sheetCv'), x = cv.getContext('2d'), r = sheetScale;
+    x.drawImage(sheetBase, 0, 0);
+    const a = S.anims[S.cur]; if (!a) return;
+    const accent = css('--accent');
+    x.lineWidth = 2 * r; x.strokeStyle = accent;
+    x.font = `600 ${9 * r}px ${css('--f-mono') || 'monospace'}`; x.textBaseline = 'top';
+    a.frames.forEach((id, k) => {
+      const f = S.frames[id]; const inRange = k >= S.start && k <= S.end;
+      x.globalAlpha = inRange ? 1 : 0.35;
+      x.strokeRect(f.x * r, f.y * r, f.w * r, f.h * r);
+      if (k - S.start === S.pos && inRange) {
+        x.fillStyle = 'rgba(240,162,60,0.28)'; x.fillRect(f.x * r, f.y * r, f.w * r, f.h * r);
+      }
+      const label = String(k + 1), tw = x.measureText(label).width + 4 * r;
+      x.fillStyle = accent; x.fillRect(f.x * r, f.y * r, tw, 11 * r);
+      x.fillStyle = '#1c1206'; x.fillText(label, f.x * r + 2 * r, f.y * r + 1 * r);
+    });
+    x.globalAlpha = 1;
+  }
+
+  /* ---------- Loop ---------- */
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(100, now - last); last = now;
+    const n = visibleCount();
+    if (S.playing && n > 0 && S.anims.length) {
+      S.elapsed += dt;
+      const t = Math.floor(S.elapsed * S.fps / 1000);
+      let k;
+      if (S.loop === 'loop') k = t % n;
+      else if (S.loop === 'once') { k = Math.min(t, n - 1); if (t >= n - 1) setPlaying(false); }
+      else { const p = Math.max(1, 2 * n - 2); const m = t % p; k = n === 1 ? 0 : (m < n ? m : p - m); }
+      S.pos = k;
+    }
+    if (S.pos !== S.lastPos || S.dirty) {
+      drawPreview(); drawSheet();
+      S.lastPos = S.pos; S.dirty = false;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Sample sheet (original art, drawn in code) ---------- */
+  function makeSample() {
+    const W = 380, H = 214, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = '#4b7377'; x.fillRect(0, 0, W, H);
+    const px = (X, Y, col) => { x.fillStyle = col; x.fillRect(X, Y, 1, 1); };
+    function slime(cx, base, rx, ry, blink) {
+      const cy = base - ry;
+      const inside = (X, Y) => (((X + 0.5 - cx) / rx) ** 2 + ((Y + 0.5 - cy) / ry) ** 2) <= 1 && Y <= base;
+      for (let Y = Math.floor(cy - ry - 1); Y <= base; Y++) {
+        for (let X = Math.floor(cx - rx - 1); X <= cx + rx + 1; X++) {
+          if (!inside(X, Y)) continue;
+          const edge = !inside(X - 1, Y) || !inside(X + 1, Y) || !inside(X, Y - 1) || !inside(X, Y + 1);
+          let col = '#57c785';
+          if (edge) col = '#1f2a44';
+          else if (Y > base - ry * 0.45) col = '#3a9e6a';
+          else if (((X - (cx - rx * 0.4)) / (rx * 0.28)) ** 2 + ((Y - (cy - ry * 0.45)) / (ry * 0.22)) ** 2 <= 1) col = '#c9f5d0';
+          px(X, Y, col);
+        }
+      }
+      x.fillStyle = '#1f2a44';
+      const ey = Math.round(cy - ry * 0.05), eh = blink ? 1 : 3;
+      x.fillRect(Math.round(cx - rx * 0.3), ey, 2, eh); x.fillRect(Math.round(cx + rx * 0.2), ey, 2, eh);
+    }
+    // Row 1: idle squash and stretch, 6 frames, uneven spacing on purpose
+    const idleX = [22, 60, 101, 140, 183, 222];
+    idleX.forEach((cx, i) => { const s = Math.sin(i / 6 * Math.PI * 2); slime(cx, 58, 13 - s * 1.5, 10 + s * 1.5, i === 4); });
+    // Row 2: hop, 8 frames with lift
+    const lift = [0, 0, 7, 15, 19, 15, 7, 0], hx = [22, 60, 96, 132, 168, 204, 240, 278];
+    hx.forEach((cx, i) => {
+      const ground = lift[i] === 0, rx = ground ? (i === 0 ? 13 : 15) : 11, ry = ground ? (i === 0 ? 10 : 8) : 12;
+      slime(cx, 132 - lift[i], rx, ry, false);
+    });
+    // Row 3: zap, 5 frames with detached sparks that must stay with their frame
+    const zx = [22, 66, 112, 166, 222];
+    zx.forEach((cx, i) => {
+      slime(cx, 198, i === 2 ? 15 : 13, i === 2 ? 9 : 10, false);
+      x.fillStyle = '#ffd166';
+      if (i >= 1 && i <= 3) {
+        const n = i === 2 ? 4 : 2;
+        for (let k = 0; k < n; k++) x.fillRect(cx + 17 + k * 5, 186 - (k % 2) * 5, 2, 2);
+      }
+      if (i === 3) { x.fillStyle = '#fff4c2'; x.fillRect(cx + 16, 190, 12, 2); }
+    });
+    // Title plate: oversized, ends up in Unsorted
+    x.fillStyle = '#1f2a44'; x.fillRect(262, 10, 108, 30);
+    x.fillStyle = '#ffd166'; x.font = 'bold 10px monospace'; x.textBaseline = 'middle';
+    x.fillText('PIP · SAMPLE', 272, 25);
+    const img = new Image();
+    img.onload = () => loadImageEl(img, 'sample-slime.png');
+    img.src = c.toDataURL('image/png');
+  }
+
+  /* ---------- Events ---------- */
+  $('openBtn').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => { openFile(e.target.files[0]); e.target.value = ''; });
+
+  let dragDepth = 0;
+  window.addEventListener('dragenter', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragDepth++; $('drop').hidden = false; } });
+  window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('drop').hidden = true; });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; $('drop').hidden = true; openFile(e.dataTransfer.files[0]); });
+  window.addEventListener('paste', (e) => {
+    const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+    if (item) openFile(item.getAsFile());
+  });
+
+  $('playBtn').addEventListener('click', () => setPlaying(!S.playing));
+  $('prevBtn').addEventListener('click', () => step(-1));
+  $('nextBtn').addEventListener('click', () => step(1));
+  $('fps').addEventListener('input', (e) => {
+    S.fps = clampInt(e.target.value, 1, 60); $('fpsOut').value = S.fps;
+    S.elapsed = S.pos * 1000 / S.fps + 1;
+  });
+  document.querySelectorAll('input[name="loop"]').forEach((r) => r.addEventListener('change', (e) => {
+    S.loop = e.target.value; S.elapsed = S.pos * 1000 / S.fps + 1;
+    if (S.loop === 'once' && !S.playing) setPlaying(true);
+  }));
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (['input', 'select', 'textarea'].includes(tag) && e.target.type !== 'radio' && e.target.type !== 'checkbox' && e.target.type !== 'range') return;
+    if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowUp' && S.anims.length) { e.preventDefault(); selectAnim((S.cur - 1 + S.anims.length) % S.anims.length); scrollSheetTo(S.cur); }
+    else if (e.key === 'ArrowDown' && S.anims.length) { e.preventDefault(); selectAnim((S.cur + 1) % S.anims.length); scrollSheetTo(S.cur); }
+  });
+
+  // Sheet click: pick a key colour, or jump to the sprite under the pointer.
+  $('sheetCv').addEventListener('click', (e) => {
+    if (!S.src) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ix = Math.floor((e.clientX - rect.left) * S.W / rect.width);
+    const iy = Math.floor((e.clientY - rect.top) * S.H / rect.height);
+    if (ix < 0 || iy < 0 || ix >= S.W || iy >= S.H) return;
+    if (S.picking) {
+      const i = (iy * S.W + ix) * 4;
+      Object.assign(S.key, { on: true, r: S.src[i], g: S.src[i + 1], b: S.src[i + 2] });
+      setPicking(false); syncKeyUI(); $('keyNote').textContent = 'Picked from the sheet.'; process(true);
+      return;
+    }
+    const slop = 14 * S.W / rect.width;
+    let best = -1, bestScore = Infinity;
+    S.frames.forEach((f, id) => {
+      const dx = Math.max(0, f.x - ix, ix - (f.x + f.w - 1)), dy = Math.max(0, f.y - iy, iy - (f.y + f.h - 1));
+      const d = Math.max(dx, dy); if (d > slop) return;
+      const score = d * 1e6 + f.w * f.h;
+      if (score < bestScore) { bestScore = score; best = id; }
+    });
+    if (best < 0) return;
+    const f = S.frames[best], a = S.anims[f.anim], k = a.frames.indexOf(best);
+    if (f.anim !== S.cur) selectAnim(f.anim);
+    if (k < S.start || k > S.end) { S.start = 0; S.end = a.frames.length - 1; syncRange(); }
+    S.pos = k - S.start; S.elapsed = S.pos * 1000 / S.fps + 1; S.dirty = true;
+  });
+
+  function setPicking(on) {
+    S.picking = on;
+    $('pickBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('sheetWrap').classList.toggle('picking', on);
+    $('sheetHint').textContent = on ? 'Tap the background colour on the sheet.' : 'Tap any sprite to play its row from that frame.';
+  }
+  $('pickBtn').addEventListener('click', () => { setPicking(!S.picking); if (S.picking) $('sheetWrap').scrollIntoView({ block: 'nearest' }); });
+
+  $('keyOn').addEventListener('change', (e) => { S.key.on = e.target.checked; process(true); });
+  $('keyHex').addEventListener('change', (e) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim());
+    if (!m) { toast('Use a 6-digit hex colour like #5d7e81.'); syncKeyUI(); return; }
+    const v = parseInt(m[1], 16);
+    Object.assign(S.key, { on: true, r: v >> 16, g: (v >> 8) & 255, b: v & 255 });
+    syncKeyUI(); process(true);
+  });
+  $('tol').addEventListener('input', (e) => { S.key.tol = clampInt(e.target.value, 0, 255); $('tolOut').value = S.key.tol; processSoon(); });
+
+  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', (e) => {
+    S.mode = e.target.value; $('autoOpts').hidden = S.mode !== 'auto'; $('gridOpts').hidden = S.mode !== 'grid';
+    S.cur = 0; S.pos = 0; process(true);
+  }));
+  document.querySelectorAll('input[name="gby"]').forEach((r) => r.addEventListener('change', (e) => {
+    S.grid.by = e.target.value; $('gCount').hidden = S.grid.by !== 'count'; $('gSize').hidden = S.grid.by !== 'size'; process(true);
+  }));
+  const gridMap = { gCols: 'cols', gRows: 'rows', gFw: 'fw', gFh: 'fh', gMx: 'mx', gMy: 'my', gSx: 'sx', gSy: 'sy' };
+  Object.entries(gridMap).forEach(([id, key]) => $(id).addEventListener('input', (e) => { S.grid[key] = Number(e.target.value); processSoon(); }));
+  $('merge').addEventListener('input', (e) => { S.merge = clampInt(e.target.value, 0, 64); $('mergeOut').value = S.merge ? S.merge + 'px' : 'touching'; processSoon(); });
+  $('speck').addEventListener('input', (e) => { S.speck = clampInt(e.target.value, 0, 10000); $('speckOut').value = S.speck + 'px'; processSoon(); });
+
+  const onRange = () => {
+    const a = S.anims[S.cur]; if (!a) return;
+    const n = a.frames.length;
+    let s = clampInt($('fStart').value, 1, n) - 1, en = clampInt($('fEnd').value, 1, n) - 1;
+    if (s > en) [s, en] = [en, s];
+    S.start = s; S.end = en; S.pos = Math.min(S.pos, en - s); S.elapsed = S.pos * 1000 / S.fps + 1;
+    syncRange(); S.dirty = true;
+  };
+  $('fStart').addEventListener('change', onRange); $('fEnd').addEventListener('change', onRange);
+  $('fReset').addEventListener('click', () => selectAnim(S.cur, true));
+
+  document.querySelectorAll('input[name="anchor"]').forEach((r) => r.addEventListener('change', (e) => { S.anchor = e.target.value; S.dirty = true; }));
+  document.querySelectorAll('input[name="bd"]').forEach((r) => r.addEventListener('change', (e) => {
+    S.backdrop = e.target.value; $('stage').className = 'stage ' + S.backdrop;
+  }));
+  $('zoom').addEventListener('change', (e) => { S.zoom = e.target.value; S.dirty = true; });
+  $('onion').addEventListener('change', (e) => { S.onion = e.target.checked; S.dirty = true; });
+  $('guides').addEventListener('change', (e) => { S.guides = e.target.checked; S.dirty = true; });
+
+  /* ---------- Export ---------- */
+  function exportData() {
+    return {
+      image: S.name, size: { w: S.W, h: S.H }, slicing: S.mode,
+      background: S.key.on ? { color: toHex(S.key), tolerance: S.key.tol } : null,
+      animations: S.anims.map((a) => ({
+        name: a.name, fps: S.fps, loop: S.loop,
+        frames: a.frames.map((i) => { const f = S.frames[i]; return { x: f.x, y: f.y, w: f.w, h: f.h }; }),
+      })),
+    };
+  }
+  $('copyJson').addEventListener('click', () => {
+    const text = JSON.stringify(exportData(), null, 2);
+    const out = $('exportOut'); out.textContent = '';
+    const ta = document.createElement('textarea'); ta.readOnly = true; ta.value = text; ta.setAttribute('aria-label', 'Frame data JSON');
+    out.append(ta);
+    const fallback = () => { ta.focus(); ta.select(); toast('Selected. Copy it with Ctrl+C or long-press.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Frame data copied.'), fallback);
+    else fallback();
+  });
+  $('makeStrip').addEventListener('click', () => {
+    const fr = frameList(); if (!fr.length) return;
+    const cw = Math.max(...fr.map((f) => f.w)), ch = Math.max(...fr.map((f) => f.h));
+    const c = document.createElement('canvas'); c.width = cw * fr.length; c.height = ch;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    fr.forEach((f, i) => {
+      let dx = Math.floor((cw - f.w) / 2), dy = ch - f.h;
+      if (S.anchor === 'bottomleft') dx = 0;
+      if (S.anchor === 'center') dy = Math.floor((ch - f.h) / 2);
+      x.drawImage(S.keyCv, f.x, f.y, f.w, f.h, i * cw + dx, dy, f.w, f.h);
+    });
+    const out = $('exportOut'); out.textContent = '';
+    const p = document.createElement('p'); p.className = 'note';
+    p.textContent = `${fr.length} frames, ${cw}×${ch}px each, transparent background. Right-click or long-press the image to save it.`;
+    const wrap = document.createElement('div'); wrap.className = 'strip-wrap';
+    const img = new Image(); img.src = c.toDataURL('image/png'); img.alt = 'Exported animation strip';
+    img.style.height = Math.min(ch * 2, 160) + 'px';
+    wrap.append(img); out.append(p, wrap);
+  });
+
+  new ResizeObserver(() => { S.sheetDirty = true; S.dirty = true; }).observe(document.body);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { S.dirty = true; });
+
+  setPlaying(true);
+  makeSample();
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunderwood</title>
+<meta name="description" content="An original 2D animated series about alchemy and its cost, made entirely in code. CC0.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+:root{--ink:#0e0c13;--ink-2:#18151f;--line:#2c2735;--paper:#e8dfca;--ash:#9a93a4;--brass:#d6a64e;
+  --display:"IM Fell English SC",Georgia,serif;--body:"Alegreya Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.55 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:36px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;line-height:1.05}
+h1{font-size:clamp(40px,8vw,76px);letter-spacing:.04em}
+h2{font-size:26px}
+.eyebrow{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin:0 0 8px}
+.lead{max-width:62ch;margin:12px 0 0;color:var(--paper)}
+.hero img{width:100%;height:auto;display:block;border-radius:6px;outline:1px solid var(--line);image-rendering:pixelated}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:14px}
+.ep{display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;color:inherit;text-decoration:none}
+.ep:hover,.ep:focus-visible{border-color:var(--brass);outline:none}
+.ep img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;image-rendering:pixelated}
+.ep div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
+.ep b{font-family:var(--display);font-weight:400;font-size:21px}
+.ep span{font-size:14px;color:var(--ash)}
+.more{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.more a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:6px;color:var(--paper);text-decoration:none;min-height:44px}
+.more a:hover,.more a:focus-visible{border-color:var(--brass);outline:none}
+.more small{display:block;color:var(--ash);font-size:14px}
+footer{color:var(--ash);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--brass)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">An animated series made in code · CC0</p>
+    <h1>Sunderwood</h1>
+    <p class="lead">Every ring an alchemist draws borrows from the land. Saltmere's Guild has been borrowing in secret for twenty years. Two apprentices find out, and the town has to repay what it borrowed.</p>
+  </header>
+
+  <a class="hero" href="episodes/01-the-gilded-debt.html" aria-label="Start watching from Episode One"><img src="docs/stills/03-shaft-nine.png" alt="Rowan and Bram walking through the flooded workings under Saltmere" width="1100" height="620"></a>
+
+  <section aria-labelledby="eps">
+    <h2 id="eps">Season One</h2>
+    <div class="eps">
+      <a class="ep" href="episodes/01-the-gilded-debt.html"><img src="docs/stills/01-the-gilded-debt.png" alt="" loading="lazy"><div><b>1 · The Gilded Debt</b><span>5:23 · English and Tamil</span></div></a>
+      <a class="ep" href="episodes/02-the-grey-ledger.html"><img src="docs/stills/02-the-grey-ledger.png" alt="" loading="lazy"><div><b>2 · The Grey Ledger</b><span>3:30 · English and Tamil</span></div></a>
+      <a class="ep" href="episodes/03-shaft-nine.html"><img src="docs/stills/03-shaft-nine.png" alt="" loading="lazy"><div><b>3 · Shaft Nine</b><span>2:54 · English and Tamil</span></div></a>
+      <a class="ep" href="episodes/04-tobins-price.html"><img src="docs/stills/04-tobins-price.png" alt="" loading="lazy"><div><b>4 · Tobin's Price</b><span>2:44 · English and Tamil</span></div></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="more">
+    <h2 id="more">Behind it</h2>
+    <ul class="more">
+      <li><a href="game/assay-day.html">Assay Day<small>Playable prototype of the first scene</small></a></li>
+      <li><a href="bible/season-one.html">Season bible<small>All seven episodes, cast and storyboards</small></a></li>
+      <li><a href="art/asset-library.html">Asset library<small>The pixel art and its craft rules</small></a></li>
+      <li><a href="tools/sprite-studio.html">Sprite Studio<small>Sprite-sheet viewer with frame detection</small></a></li>
+      <li><a href="tools/scene-composer.html">Scene Composer<small>Keyframe scenes from sprites</small></a></li>
+    </ul>
+  </section>
+
+  <footer>Source, credits and license on <a href="https://github.com/vickyvyberd/sunderwood-2d">GitHub</a>. Episodes 5–7 are in production.</footer>
+</main>
+</body>
+</html>
