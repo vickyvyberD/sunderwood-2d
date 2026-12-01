@@ -31,6 +31,11 @@ h2{font-size:26px}
 .more a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:6px;color:var(--paper);text-decoration:none;min-height:44px}
 .more a:hover,.more a:focus-visible{border-color:var(--brass);outline:none}
 .more small{display:block;color:var(--ash);font-size:14px}
+.maker{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:16px}
+.maker .spr{flex:none;width:192px;height:192px;border-radius:6px;background:url(docs/cameo/maker-portrait-sheet.png) 0 0/384px 192px no-repeat;image-rendering:pixelated;animation:blink 4s infinite step-end}
+@keyframes blink{0%{background-position-x:0}93%{background-position-x:-192px}96%{background-position-x:0}}
+@media (prefers-reduced-motion:reduce){.maker .spr{animation:none}}
+.maker p{margin:6px 0 0;max-width:52ch;color:var(--paper)}
 footer{color:var(--ash);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
 footer a{color:var(--brass)}
 </style>
@@ -64,6 +69,14 @@ footer a{color:var(--brass)}
       <li><a href="tools/sprite-studio.html">Sprite Studio<small>Sprite-sheet viewer with frame detection</small></a></li>
       <li><a href="tools/scene-composer.html">Scene Composer<small>Keyframe scenes from sprites</small></a></li>
     </ul>
+  </section>
+
+  <section class="maker" aria-labelledby="maker">
+    <div class="spr" role="img" aria-label="Pixel-art self-portrait of the maker: a bearded person with glasses, headphones and a red check shirt"></div>
+    <div>
+      <h2 id="maker">Who makes this</h2>
+      <p>One person at a laptop, after hours, working with Claude. Every sprite, scene and line of code in Sunderwood comes from that desk, including this self-portrait.</p>
+    </div>
   </section>
 
   <footer>Source, credits and license on <a href="https://github.com/vickyvyberd/sunderwood-2d">GitHub</a>. Episodes 5–7 are in production.</footer>
