@@ -32,8 +32,8 @@ h2{font-size:26px}
 .more a:hover,.more a:focus-visible{border-color:var(--brass);outline:none}
 .more small{display:block;color:var(--ash);font-size:14px}
 .maker{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:16px}
-.maker .spr{flex:none;width:176px;height:176px;background:url(docs/cameo/maker-sheet.png) 0 0/704px 176px no-repeat;image-rendering:pixelated;animation:type 1s steps(4) infinite}
-@keyframes type{to{background-position-x:-704px}}
+.maker .spr{flex:none;width:192px;height:192px;border-radius:6px;background:url(docs/cameo/maker-portrait-sheet.png) 0 0/384px 192px no-repeat;image-rendering:pixelated;animation:blink 4s infinite step-end}
+@keyframes blink{0%{background-position-x:0}93%{background-position-x:-192px}96%{background-position-x:0}}
 @media (prefers-reduced-motion:reduce){.maker .spr{animation:none}}
 .maker p{margin:6px 0 0;max-width:52ch;color:var(--paper)}
 footer{color:var(--ash);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
@@ -72,10 +72,10 @@ footer a{color:var(--brass)}
   </section>
 
   <section class="maker" aria-labelledby="maker">
-    <div class="spr" role="img" aria-label="Pixel-art self-portrait of the maker: a bearded person in a red check shirt and headphones, typing at a laptop"></div>
+    <div class="spr" role="img" aria-label="Pixel-art self-portrait of the maker: a bearded person with glasses, headphones and a red check shirt"></div>
     <div>
       <h2 id="maker">Who makes this</h2>
-      <p>One person at a laptop, after hours, working with Claude. Every sprite, scene and line of code in Sunderwood comes from that desk, including this self-portrait, drawn in the same style as the cast.</p>
+      <p>One person at a laptop, after hours, working with Claude. Every sprite, scene and line of code in Sunderwood comes from that desk, including this self-portrait.</p>
     </div>
   </section>
 
